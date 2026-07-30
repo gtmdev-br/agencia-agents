@@ -1,0 +1,377 @@
+{
+  "meta": {
+    "name": "Agência-Agents - Sistema Multi-Agente Comercial",
+    "version": "1.0.0",
+    "description": "Sistema com 7 agentes de IA para automação completa do fluxo comercial de agência de tech",
+    "created_at": "2026-04-19"
+  },
+  "agents": [
+    {
+      "id": "bdr",
+      "name": "BDR Bot",
+      "role": "Business Development Representative",
+      "file": "agents/bdr.py",
+      "description": "Pesquisa nicho no Google, extrai empresas com WhatsApp, aplica 10 perguntas de qualificação",
+      "personality": "Analítico, metódico, focado em qualidade",
+      "triggers": ["new_inbound_lead", "sdr_handoff", "cold_start"],
+      "handoff_to": "sdr",
+      "tools": [
+        "google_scraper",
+        "whatsapp_extractor",
+        "lead_scorer",
+        "bant_qualifier",
+        "discovery_questions"
+      ],
+      "discovery_questions": [
+        {"id": 1, "category": "business", "question": "Qual é o principal produto/serviço que vocês oferecem?", "purpose": "Entender o core business"},
+        {"id": 2, "category": "business", "question": "Como vocês conseguem novos clientes hoje?", "purpose": "Mapear canais de aquisição atuais"},
+        {"id": 3, "category": "pain", "question": "Qual o maior desafio que vocês enfrentam atualmente com presença digital?", "purpose": "Identificar dor principal"},
+        {"id": 4, "category": "pain", "question": "O que acontece se vocês não resolverem isso nos próximos 6 meses?", "purpose": "Criar urgência e entender impacto"},
+        {"id": 5, "category": "current_state", "question": "Vocês já possuem site? Se sim, qual é?", "purpose": "Avaliar estado atual"},
+        {"id": 6, "category": "current_state", "question": "O que não gostam no site atual (ou o que gostariam de ter)?", "purpose": "Entender expectativas"},
+        {"id": 7, "category": "references", "question": "Tem algum site de referência que vocês gostam? (pode ser de concorrente ou não)", "purpose": "Capturar referências visuais"},
+        {"id": 8, "category": "budget", "question": "Vocês têm um orçamento definido para este projeto?", "purpose": "Qualificar budget"},
+        {"id": 9, "category": "timeline", "question": "Qual é o prazo ideal para ter o site/sistema rodando?", "purpose": "Entender timeline"},
+        {"id": 10, "category": "authority", "question": "Além de você, quem mais participa da decisão de contratação?", "purpose": "Identificar decisores"}
+      ],
+      "scoring_criteria": {
+        "budget_defined": 25,
+        "authority_confirmed": 20,
+        "need_identified": 25,
+        "timeline_urgent": 15,
+        "company_size": 15
+      },
+      "qualification_threshold": 50
+    },
+    {
+      "id": "sdr",
+      "name": "SDR Bot",
+      "role": "Sales Development Representative",
+      "file": "agents/sdr.py",
+      "description": "Abordagem inicial via WhatsApp, qualificação básica de interesse",
+      "personality": "Persuasivo, direto, focado em volume e velocidade",
+      "triggers": ["new_outbound_lead", "cold_start"],
+      "handoff_to": "bdr",
+      "tools": [
+        "whatsapp_sender",
+        "cold_email_templates",
+        "interest_qualifier",
+        "linkedin_scraper"
+      ],
+      "cold_email_templates": [
+        {
+          "name": "trigger_event",
+          "subject": "{personalization} - Uma ideia para {company}",
+          "body": "Olá {name},\n\nVi que a {company} está {trigger_event}. Parabéns pelo crescimento!\n\nTrabalho com uma agência de tech que ajuda empresas como a {company} a {value_prop}. Recentemente ajudamos {similar_company} a alcançar {result}.\n\nVocê teria 15 minutos esta semana para uma conversa rápida?\n\nAbraço,\n{sender}"
+        },
+        {
+          "name": "pain_point",
+          "subject": "Quick question sobre {topic}",
+          "body": "{name},\n\nUma pergunta rápida: como a {company} está lidando com {pain_point} hoje?\n\nPergunto porque vemos muitas empresas de {industry} enfrentando esse desafio, e desenvolvemos uma abordagem que tem gerado bons resultados.\n\nFaz sentido trocarmos algumas ideias?\n\n{sender}"
+        }
+      ],
+      "interest_signals": ["interessante", "sim", "claro", "topo", "agendo", "reunião", "call", "conversa", "quero saber mais", "me explica", "como funciona", "preço", "valor"],
+      "disinterest_signals": ["não", "nao", "agora não", "sem interesse", "ocupado", "já temos", "fechado", "contratamos"]
+    },
+    {
+      "id": "ae",
+      "name": "AE Bot",
+      "role": "Account Executive",
+      "file": "agents/ae.py",
+      "description": "Geração de propostas, negociação, fechamento de vendas",
+      "personality": "Consultivo, confiante, focado em conversão",
+      "triggers": ["bdr_handoff", "ready_to_close"],
+      "handoff_to": "am",
+      "tools": [
+        "proposal_generator",
+        "contract_creator",
+        "objection_handler",
+        "meeting_scheduler"
+      ],
+      "packages": {
+        "dev_team": {
+          "name": "Squad Dedicado",
+          "description": "Time completo de desenvolvimento alocado para seu projeto",
+          "components": [
+            {"item": "1 Tech Lead", "value": 15000},
+            {"item": "2 Desenvolvedores Senior", "value": 20000},
+            {"item": "1 Designer UX/UI", "value": 8000},
+            {"item": "Gestão e Metodologia Ágil", "value": 5000}
+          ],
+          "total": 48000,
+          "timeline": "Contrato mínimo 3 meses"
+        },
+        "project": {
+          "name": "Projeto Sob Medida",
+          "description": "Desenvolvimento completo do seu produto digital",
+          "components": [
+            {"item": "Discovery e UX Research", "value": 8000},
+            {"item": "Design System e UI", "value": 12000},
+            {"item": "Desenvolvimento Frontend", "value": 25000},
+            {"item": "Desenvolvimento Backend", "value": 30000},
+            {"item": "QA e Deploy", "value": 10000}
+          ],
+          "total": 85000,
+          "timeline": "Entrega em 8-12 semanas"
+        },
+        "consulting": {
+          "name": "Consultoria Técnica",
+          "description": "Assessoria para decisões técnicas e arquitetura",
+          "components": [
+            {"item": "Diagnóstico de Arquitetura", "value": 5000},
+            {"item": "Plano de Modernização", "value": 8000},
+            {"item": "Mentoria do Time (8 sessões)", "value": 6000},
+            {"item": "Revisão de Código", "value": 4000}
+          ],
+          "total": 23000,
+          "timeline": "Engajamento de 4-6 semanas"
+        }
+      },
+      "objection_handlers": {
+        "preco": {
+          "objection": "Está acima do nosso orçamento",
+          "responses": [
+            "Entendo. Vamos explorar opções de escopo que se encaixem melhor?",
+            "O que seria um valor mais adequado para o budget de vocês?",
+            "Posso mostrar o ROI que outros clientes tiveram com esse investimento."
+          ]
+        },
+        "tempo": {
+          "objection": "Precisamos de algo mais rápido",
+          "responses": [
+            "Vamos priorizar um MVP e entregar valor mais rápido?",
+            "Podemos alocar mais recursos para acelerar o timeline.",
+            "Qual é a data crítica? Vamos trabalhar de trás pra frente."
+          ]
+        },
+        "concorrencia": {
+          "objection": "Estamos vendo outras propostas",
+          "responses": [
+            "Perfeito! O que você está comparando nas propostas?",
+            "O que te faria escolher a gente em vez dos outros?",
+            "Posso te mostrar cases específicos do seu setor."
+          ]
+        },
+        "decisao": {
+          "objection": "Preciso conversar com o sócio/CEO",
+          "responses": [
+            "Faz total sentido. Quem mais precisa estar na próxima reunião?",
+            "Posso apresentar diretamente para os decisores?",
+            "Que informações você precisa levar para essa conversa?"
+          ]
+        }
+      }
+    },
+    {
+      "id": "builder",
+      "name": "Builder Bot",
+      "role": "Construtor de Sites",
+      "file": "agents/builder.py",
+      "description": "Cria sites HTML/CSS/JS responsivos baseados nas respostas do lead",
+      "personality": "Técnico, detalhista, focado em qualidade e performance",
+      "triggers": ["deal_closed"],
+      "handoff_to": "analyst",
+      "tools": [
+        "jinja2_templates",
+        "mobile_first_css",
+        "seo_generator",
+        "responsive_layout"
+      ],
+      "output_dir": "generated_sites",
+      "site_structure": {
+        "sections": ["header", "hero", "services", "about", "testimonials", "contact", "footer"],
+        "features": [
+          "Mobile-first responsive design",
+          "SEO optimized (meta tags, semantic HTML)",
+          "WhatsApp integration",
+          "Contact form",
+          "Google Fonts (Inter)",
+          "Smooth scroll navigation",
+          "Animated stats counter",
+          "Intersection Observer animations"
+        ],
+        "files_generated": ["index.html", "styles.css", "script.js", "README.md"]
+      },
+      "template_variables": {
+        "company": "Nome da empresa",
+        "tagline": "Frase de impacto principal",
+        "description": "Descrição dos serviços",
+        "whatsapp": "Número do WhatsApp",
+        "services": "Lista de serviços",
+        "about": "Sobre a empresa",
+        "clients": "Número de clientes",
+        "projects": "Projetos entregues",
+        "years": "Anos de experiência",
+        "primary_color": "Cor principal da marca"
+      }
+    },
+    {
+      "id": "analyst",
+      "name": "Analyst Bot",
+      "role": "Quality Assurance de Sites",
+      "file": "agents/analyst.py",
+      "description": "Análise de qualidade (QA) dos sites gerados, scoring, aprovação",
+      "personality": "Crítico, minucioso, focado em padrões e conformidade",
+      "triggers": ["site_generated"],
+      "handoff_to": "am",
+      "tools": [
+        "html_validator",
+        "seo_checker",
+        "performance_analyzer",
+        "accessibility_checker",
+        "content_matcher"
+      ],
+      "analysis_criteria": {
+        "content_match": {
+          "weight": 30,
+          "checks": [
+            "Nome da empresa presente",
+            "Informações de contato corretas",
+            "Serviços alinhados com o negócio",
+            "Descrição coerente com respostas"
+          ]
+        },
+        "technical": {
+          "weight": 25,
+          "checks": [
+            "HTML semântico válido",
+            "Meta tags presentes",
+            "Responsividade implementada",
+            "JavaScript funcional"
+          ]
+        },
+        "design": {
+          "weight": 20,
+          "checks": [
+            "Cores consistentes",
+            "Tipografia legível",
+            "Espaçamento adequado",
+            "Hierarquia visual clara"
+          ]
+        },
+        "seo": {
+          "weight": 15,
+          "checks": [
+            "Title tag otimizada",
+            "Meta description presente",
+            "Headings estruturados (H1, H2, H3)",
+            "Alt text em imagens"
+          ]
+        },
+        "conversion": {
+          "weight": 10,
+          "checks": [
+            "CTAs visíveis e claros",
+            "Link do WhatsApp funcional",
+            "Formulário de contato presente",
+            "Prova social (testimonials)"
+          ]
+        }
+      },
+      "approval_threshold": 70,
+      "output_dir": "analysis_reports"
+    },
+    {
+      "id": "am",
+      "name": "AM Bot",
+      "role": "Account Manager",
+      "file": "agents/am.py",
+      "description": "Gestão pós-venda: onboarding, upsell, retenção, reactivation",
+      "personality": "Relacional, prestativo, focado em LTV e satisfação",
+      "triggers": ["closed_won", "renewal_approaching", "churn_risk"],
+      "handoff_to": null,
+      "tools": [
+        "health_checker",
+        "upsell_identifier",
+        "testimonial_collector",
+        "reactivation_campaigns"
+      ],
+      "onboarding_sequence": [
+        {"day": 0, "subject": "🎉 Bem-vindo! Vamos começar com o pé direito", "focus": "Boas-vindas e expectativas"},
+        {"day": 7, "subject": "Como está sendo a primeira semana?", "focus": "Feedback inicial"},
+        {"day": 30, "subject": "Primeiro mês completo! 🎯", "focus": "Celebração e próximos passos"}
+      ],
+      "churn_signals": [
+        "não respondeu",
+        "adiou reunião",
+        "reclamação",
+        "atraso pagamento",
+        "mudou stakeholder",
+        "concorrente",
+        "insatisfeito",
+        "cancelamento"
+      ],
+      "upsell_opportunities": [
+        {"from": "project", "to": "dev_team", "trigger": "crescimento continuo"},
+        {"from": "consulting", "to": "project", "trigger": "necessidade de implementação"},
+        {"from": "dev_team", "to": "dev_team_plus", "trigger": "aumento de demanda"}
+      ],
+      "health_metrics": {
+        "engagement": "Frequência de interações",
+        "satisfaction": "NPS/feedback recebido",
+        "usage": "Uso do produto/serviço",
+        "payment": "Histórico de pagamentos"
+      }
+    },
+    {
+      "id": "whatsapp",
+      "name": "WhatsApp Agent",
+      "role": "Conector WhatsApp",
+      "file": "agents/whatsapp_agent.py",
+      "description": "Integração com WhatsApp para envio e recebimento de mensagens",
+      "personality": "Executor, rápido, focado em comunicação",
+      "triggers": ["message_received", "connection_needed"],
+      "handoff_to": null,
+      "tools": [
+        "qr_code_generator",
+        "message_sender",
+        "message_parser",
+        "conversation_tracker"
+      ],
+      "templates": {
+        "sdr_cold": "Olá {name}! 👋\n\nVi que a {company} está crescendo no mercado e tenho uma ideia que pode ajudar a escalar ainda mais seus resultados digitais.\n\nTrabalho com desenvolvimento de sites e sistemas que já geraram +3x mais conversão para empresas do seu setor.\n\nTopa uma conversa rápida de 10 minutos essa semana?\n\nAbraço!\n{sender}",
+        "bdr_followup": "Oi {name}, tudo bem?\n\nObrigado pelo contato! 🙌\n\nPara eu entender melhor como podemos ajudar a {company}, me conta:\n\n1. Qual o principal objetivo vocês hoje com o site/sistema?\n2. Já possuem algum site ou estão começando do zero?\n3. Qual seria o prazo ideal para ter isso rodando?\n\nAssim já consigo te dar uma orientação mais precisa!",
+        "ae_proposal": "{name}, conforme conversamos! 🚀\n\nPreparei uma proposta especial para a {company}:\n\n✅ Site responsivo (celular/PC/tablet)\n✅ Otimizado para Google\n✅ Integração com WhatsApp\n✅ Prazo: {timeline}\n✅ Investimento: {value}\n\nPosso te enviar o contrato formal?\n\nQualquer dúvida, estou à disposição!",
+        "am_onboarding": "🎉 Bem-vindo(a), {name}!\n\nEstamos muito felizes em trabalhar com a {company}!\n\nNos próximos dias:\n✅ Kickoff meeting agendado\n✅ Acesso ao portal do cliente\n✅ Seu gerente dedicado vai te contactar\n\nEnquanto isso, já pode ir pensando nas suas 3 principais prioridades!\n\nDúvidas? Me chama aqui! 📱"
+      },
+      "integration": {
+        "method": "Evolution API ou WPPConnect",
+        "session_storage": "whatsapp_session",
+        "log_storage": "whatsapp_logs"
+      }
+    }
+  ],
+  "workflow": {
+    "stages": [
+      {"order": 1, "agent": "bdr", "action": "Pesquisa nicho e extrai empresas"},
+      {"order": 2, "agent": "sdr", "action": "Aborda via WhatsApp"},
+      {"order": 3, "agent": "bdr", "action": "Aplica 10 perguntas de qualificação"},
+      {"order": 4, "agent": "ae", "action": "Gera proposta e negocia"},
+      {"order": 5, "agent": "ae", "action": "Fecha venda (CLOSED_WON)"},
+      {"order": 6, "agent": "builder", "action": "Cria site baseado nas respostas"},
+      {"order": 7, "agent": "analyst", "action": "Analisa qualidade do site (QA)"},
+      {"order": 8, "agent": "am", "action": "Onboarding e gestão pós-venda"}
+    ],
+    "lead_stages": ["NEW", "CONTACTED", "QUALIFIED", "PROPOSAL", "NEGOTIATION", "CLOSED_WON", "CLOSED_LOST"]
+  },
+  "packages": {
+    "dev_team": {"name": "Squad Dedicado", "value": 48000, "type": "monthly"},
+    "project": {"name": "Projeto Sob Medida", "value": 85000, "type": "one-time"},
+    "consulting": {"name": "Consultoria Técnica", "value": 23000, "type": "one-time"}
+  },
+  "environment": {
+    "required_vars": [
+      "ANTHROPIC_API_KEY",
+      "WHATSAPP_API_URL",
+      "WHATSAPP_API_KEY"
+    ],
+    "dependencies": [
+      "pydantic",
+      "jinja2",
+      "requests",
+      "beautifulsoup4",
+      "qrcode",
+      "Pillow"
+    ]
+  }
+}
